@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rádio AD Alvorada — Ao vivo 24h</title>
+<meta name="description" content="Rádio web da Assembleia de Deus Ministério Alvorada, em Mantena/MG. Louvores e a Palavra de Deus 24 horas.">
+<meta name="theme-color" content="#0c0906">
+<style>
+  :root{
+    --bg:#0c0906; --bg2:#171008; --card:#1d1409; --line:#3a2a12;
+    --gold:#e9b558; --gold2:#c8892a; --cream:#f6ead2; --muted:#b8a888;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(232,160,50,.22), transparent 60%),
+      linear-gradient(180deg, var(--bg2), var(--bg) 55%);
+    color:var(--cream);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:28px 18px 40px;
+  }
+  .wordmark{
+    font-family:Georgia,"Times New Roman",serif; letter-spacing:.42em; text-indent:.42em;
+    font-size:.78rem; color:var(--gold); text-transform:uppercase; text-align:center;
+  }
+  .rule{width:120px;height:2px;margin:14px auto 0;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  h1{
+    font-family:Georgia,"Times New Roman",serif; font-weight:600; text-align:center;
+    font-size:clamp(2rem,7vw,3.1rem); margin-top:18px; line-height:1.1;
+  }
+  h1 .gold{color:var(--gold)}
+  .sub{text-align:center;color:var(--muted);margin-top:10px;font-size:1rem;line-height:1.5}
+  .livebadge{
+    display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+    border:1px solid var(--line);background:rgba(233,181,88,.08);
+    padding:7px 16px;border-radius:999px;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:#ff5347;box-shadow:0 0 10px #ff5347;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .player{
+    margin-top:26px;width:100%;max-width:520px;background:linear-gradient(180deg,#241809,var(--card));
+    border:1px solid var(--line);border-radius:22px;padding:26px 22px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  .np{display:flex;gap:16px;align-items:center}
+  .np img{width:76px;height:76px;border-radius:14px;object-fit:cover;border:1px solid var(--line);background:#0a0703}
+  .np .meta{min-width:0}
+  .np .label{font-size:.7rem;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+  .np .title{font-family:Georgia,serif;font-size:1.15rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .np .artist{color:var(--muted);font-size:.9rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .progress{height:6px;background:#0a0703;border-radius:6px;margin-top:18px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:6px;transition:width .8s linear}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:6px}
+  .controls{display:flex;align-items:center;gap:18px;margin-top:20px}
+  #playBtn{
+    flex:0 0 auto;width:74px;height:74px;border-radius:50%;border:none;cursor:pointer;
+    background:radial-gradient(circle at 32% 28%, #ffd98a, var(--gold) 55%, var(--gold2));
+    color:#241703;font-size:1.7rem;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 26px rgba(200,137,42,.45);
+  }
+  #playBtn:active{transform:scale(.97)}
+  .vol{display:flex;align-items:center;gap:10px;flex:1;color:var(--muted)}
+  .vol input{flex:1;accent-color:var(--gold);height:4px}
+  .next{margin-top:16px;color:var(--muted);font-size:.85rem;border-top:1px dashed var(--line);padding-top:12px}
+  .next b{color:var(--cream);font-weight:600}
+
+  nav.sections{margin-top:30px;width:100%;max-width:520px;display:grid;gap:12px}
+  .sec{
+    border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(255,255,255,.02);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .sec h2{font-family:Georgia,serif;font-size:1.05rem;font-weight:600}
+  .sec p{color:var(--muted);font-size:.85rem;margin-top:3px}
+  .chip{flex:0 0 auto;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+    border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:rgba(233,181,88,.07)}
+  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7}
+  footer a{color:var(--gold);text-decoration:none}
+</style>
+</head>
+<body>
+
+  <div class="wordmark">Assembleia de Deus &middot; Ministério Alvorada</div>
+  <div class="rule"></div>
+
+  <h1>Rádio <span class="gold">AD Alvorada</span></h1>
+  <p class="sub">Ao vivo 24h — louvores e a Palavra<br>Mantena &middot; Minas Gerais</p>
+  <div class="livebadge"><span class="dot"></span> No ar agora</div>
+
+  <section class="player" aria-label="Player da rádio">
+    <div class="np">
+      <img id="npArt" alt="Capa da faixa atual" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+      <div class="meta">
+        <div class="label">Tocando agora</div>
+        <div class="title" id="npTitle">Rádio AD Alvorada</div>
+        <div class="artist" id="npArtist">Toque em tocar para ouvir</div>
+      </div>
+    </div>
+    <div class="progress"><i id="npBar"></i></div>
+    <div class="times"><span id="tElapsed">--:--</span><span id="tDuration">--:--</span></div>
+    <div class="controls">
+      <button id="playBtn" aria-label="Tocar ou pausar">&#9654;</button>
+      <label class="vol"><span aria-hidden="true">&#128266;</span>
+        <input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume">
+      </label>
+    </div>
+    <div class="next" id="npNext" hidden>A seguir: <b></b></div>
+    <audio id="audio" preload="none" src="https://radio.ministerioalvorada.com.br/listen/radio_ad_alvorada/radio.mp3"></audio>
+  </section>
+
+  <nav class="sections">
+    <div class="sec" id="programacao">
+      <div><h2>Programação</h2><p>A grade de programas da rádio está sendo preparada.</p></div>
+      <span class="chip">Em breve</span>
+    </div>
+    <div class="sec" id="podcasts">
+      <div><h2>Podcasts</h2><p>Mensagens e cultos para ouvir quando quiser.</p></div>
+      <span class="chip">Em breve</span>
+    </div>
+    <div class="sec" id="pedidos">
+      <div><h2>Pedidos de louvor</h2><p>Em breve você poderá pedir seu louvor por aqui.</p></div>
+      <span class="chip">Em breve</span>
+    </div>
+  </nav>
+
+  <footer>
+    Assembleia de Deus Ministério Alvorada &mdash; Mantena/MG<br>
+    <a href="https://ministerioalvorada.com.br/">ministerioalvorada.com.br</a>
+  </footer>
+
+<script>
+  var STREAM = "https://radio.ministerioalvorada.com.br/listen/radio_ad_alvorada/radio.mp3";
+  var API = "https://radio.ministerioalvorada.com.br/api/nowplaying/radio_ad_alvorada";
+  var audio = document.getElementById('audio');
+  var playBtn = document.getElementById('playBtn');
+  var vol = document.getElementById('vol');
+  var playing = false, elapsed = 0, duration = 0;
+
+  audio.volume = parseFloat(vol.value);
+  vol.addEventListener('input', function(){ audio.volume = parseFloat(vol.value); });
+
+  playBtn.addEventListener('click', function(){
+    if (playing) {
+      audio.pause();
+      audio.removeAttribute('src'); audio.load(); // solta o stream; ao voltar, pega o ao vivo atual
+      playing = false; playBtn.innerHTML = '&#9654;';
+    } else {
+      audio.src = STREAM;
+      var p = audio.play();
+      if (p) { p.catch(function(){ /* navegador aguardando interação */ }); }
+      playing = true; playBtn.innerHTML = '&#10073;&#10073;';
+      refresh();
+    }
+  });
+  audio.addEventListener('pause', function(){ if (playing){ playing=false; playBtn.innerHTML='&#9654;'; } });
+
+  function fmt(s){ if(!isFinite(s)||s<0) s=0; var m=Math.floor(s/60), r=Math.floor(s%60); return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+
+  function refresh(){
+    fetch(API, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      var np = d.now_playing || {}, song = np.song || {};
+      var title = song.title || song.text || 'Rádio AD Alvorada';
+      document.getElementById('npTitle').textContent = title;
+      document.getElementById('npArtist').textContent =
+        (d.live && d.live.is_live) ? 'Transmissão ao vivo' : (song.artist || 'Programação musical 24h');
+      if (song.art) document.getElementById('npArt').src = song.art;
+      elapsed = np.elapsed || 0; duration = np.duration || 0;
+      var nx = d.playing_next && d.playing_next.song;
+      var box = document.getElementById('npNext');
+      if (nx && (nx.title || nx.text)) { box.hidden = false; box.querySelector('b').textContent = nx.title || nx.text; }
+      else box.hidden = true;
+    }).catch(function(){ /* mantém o que está na tela */ });
+  }
+
+  setInterval(function(){
+    if (duration > 0 && elapsed < duration) {
+      elapsed += 1;
+      document.getElementById('npBar').style.width = (elapsed/duration*100) + '%';
+      document.getElementById('tElapsed').textContent = fmt(elapsed);
+      document.getElementById('tDuration').textContent = fmt(duration);
+    }
+  }, 1000);
+
+  refresh();
+  setInterval(refresh, 15000);
+</script>
+</body>
+</html>
