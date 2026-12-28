@@ -462,6 +462,7 @@
 
   <section class="painel" id="painel-imprimir" hidden aria-label="Imprimir relatórios">
     <div class="painel-topo"><h2>Imprimir relatório</h2><button class="btn fantasma" id="imp2-fechar" type="button">Fechar</button></div>
+    <p class="dica" id="imp2-filtro-atual" style="margin-top:0"></p>
     <label>O que imprimir</label>
     <select id="imp2-tipo">
       <option value="completo">Relatório completo</option>
@@ -479,7 +480,6 @@
     <div class="botoes"><button class="btn verde" id="imp2-vai" type="button">Imprimir</button></div>
     <p class="dica">A lista de compras sai pronta pra levar à loja. A de contribuições pode sair separada: só quem pagou ou quem ainda não pagou.</p>
   </section>
-  <div id="area-impressao" hidden></div>
   <section class="painel" id="painel-cobranca" hidden aria-label="Cobrar pendentes">
     <div class="painel-topo"><h2>Cobrar pendentes</h2><button class="btn fantasma" id="cob-fechar" type="button">Fechar</button></div>
     <p class="dica">Toque em <strong>WhatsApp</strong> ao lado do nome: abre a conversa com a mensagem de lembrete já pronta, é só escolher o contato e enviar.</p>
@@ -502,6 +502,7 @@
   Comprou algo? Marque na hora, com o preço que pagou — assim ninguém compra repetido.
 </footer>
 </div>
+<div id="area-impressao" hidden></div>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbzk44Mc7yQrLsYp_ALOR2ltUYWjjzq1k_moWA0ZQD2D5sp66wjtmKBGuSdLvmgyTaguFA/exec";
 const $ = (s, r) => (r || document).querySelector(s);
@@ -1561,7 +1562,20 @@ $("#btn-backup").addEventListener("click", () => {
 });
 
 /* ---------------- Imprimir e resumo ---------------- */
-$("#btn-imprimir").addEventListener("click", () => { $("#painel-imprimir").hidden = false; window.scrollTo(0, 0); });
+$("#btn-imprimir").addEventListener("click", () => {
+  const mapa = { todas: "todos", pago: "pago", confirmado: "naopago", pendente: "naopago" };
+  const selF = $("#imp2-filtro"); if (selF && mapa[FILTRO_CSIT]) selF.value = mapa[FILTRO_CSIT];
+  const partes = [];
+  if (FILTRO.secao) partes.push("seção " + FILTRO.secao);
+  if (FILTRO.sit !== "todas") partes.push(FILTRO.sit === "falta" ? "só o que falta comprar" : "só o que já foi comprado");
+  if (FILTRO.busca) partes.push("busca \"" + FILTRO.busca + "\"");
+  if (FILTRO_NOME) partes.push("nome \"" + FILTRO_NOME + "\"");
+  const info = $("#imp2-filtro-atual");
+  if (info) info.textContent = partes.length
+    ? "Filtro que está na tela agora: " + partes.join(" · ") + " — a folha sai igual ao que está na tela."
+    : "Nenhum filtro na tela: a folha sai com a lista completa. Pra imprimir só uma parte, feche aqui, filtre na tela (seção ou Falta/Comprado) e toque em Imprimir relatório de novo.";
+  $("#painel-imprimir").hidden = false; window.scrollTo(0, 0);
+});
 $("#imp2-fechar").addEventListener("click", () => { $("#painel-imprimir").hidden = true; });
 $("#imp2-vai").addEventListener("click", () => {
   if (!ESTADO || !ESTADO.eventoAtual) return;
@@ -1587,23 +1601,41 @@ $("#imp2-vai").addEventListener("click", () => {
   }
   if (tipo === "completo" || tipo === "compras") {
     const soFaltam = $("#imp2-faltam").checked;
-    const lista = soFaltam ? itens.filter(i => i.status !== "comprado") : itens;
-    h += `<h3>Lista de compras${soFaltam ? " — só o que falta comprar" : ""} (${lista.length} itens)</h3>`;
+    /* A impressão respeita o filtro que está na tela (mesma regra do desenhar()):
+       seção, situação (Falta/Comprado) e busca — sai na folha o que está filtrado. */
+    const qImp = semAcento(FILTRO.busca || "");
+    let lista = itens.filter(i => {
+      if (FILTRO.sit !== "todas" && i.status !== FILTRO.sit) return false;
+      if (FILTRO.secao && i.section !== FILTRO.secao) return false;
+      if (qImp && semAcento(i.name + " " + (i.note || "")).indexOf(qImp) < 0) return false;
+      return true;
+    });
+    if (soFaltam) lista = lista.filter(i => i.status !== "comprado");
+    const partesF = [];
+    if (FILTRO.secao) partesF.push("seção: " + FILTRO.secao);
+    if (FILTRO.sit !== "todas") partesF.push("situação: " + (LBLI[FILTRO.sit] || FILTRO.sit));
+    if (FILTRO.busca) partesF.push("busca: \"" + FILTRO.busca + "\"");
+    if (soFaltam) partesF.push("só o que falta comprar");
+    h += `<h3>Lista de compras (${lista.length} itens)</h3>`;
+    if (partesF.length) h += `<p>Filtro aplicado: ${esc(partesF.join(" · "))}</p>`;
     if (lista.length) {
       let secao = null;
+      const estimadoLista = lista.reduce((a, i) => a + (i.estimatedCents || 0), 0);
       h += `<table><tr><th>Item</th><th>Qtd</th><th>Preço prev.</th><th>Situação</th></tr>`;
       lista.forEach(i => {
         if (i.section !== secao) { secao = i.section; h += `<tr><td colspan="4"><strong>${esc(secao || "GERAL")}</strong></td></tr>`; }
         h += `<tr><td>${esc(i.name)}</td><td>${fmtQtd(i.qty)} ${esc(i.unit || "")}</td><td class="num">${i.estimatedCents ? fmtR$(i.estimatedCents) : "—"}</td><td>${LBLI[i.status] || ""}</td></tr>`;
       });
-      h += `</table><p>Estimado total das compras: <strong>${fmtR$(estimado)}</strong></p>`;
-    } else h += `<p>Nada pendente de compra.</p>`;
+      h += `</table><p>Estimado total desta lista: <strong>${fmtR$(estimadoLista)}</strong></p>`;
+    } else h += `<p>Nenhum item nesta lista.</p>`;
   }
   if (tipo === "completo" || tipo === "contribuicoes") {
-    const lista = cs.filter(c => filtro === "todos" ? true : filtro === "pago" ? c.status === "pago" : c.status !== "pago");
+    const qnImp = semAcento(FILTRO_NOME || "");
+    const lista = cs.filter(c => (filtro === "todos" ? true : filtro === "pago" ? c.status === "pago" : c.status !== "pago") && (!qnImp || semAcento(c.name).indexOf(qnImp) >= 0));
     const rot = filtro === "pago" ? "só quem pagou" : filtro === "naopago" ? "quem ainda não pagou" : "todos";
     const soma = lista.reduce((a, c) => a + (c.amountCents || 0), 0);
     h += `<h3>Contribuições — ${rot} (${lista.length} pessoas)</h3>`;
+    if (FILTRO_NOME) h += `<p>Filtro aplicado: busca por nome "${esc(FILTRO_NOME)}"</p>`;
     if (lista.length) {
       h += `<table><tr><th>Nome</th><th>Valor</th><th>Situação</th></tr>` + lista.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${c.amountCents != null ? fmtR$(c.amountCents) : "—"}</td><td>${LBLC[c.status] || ""}</td></tr>`).join("") + `</table><p>Total da lista: <strong>${fmtR$(soma)}</strong></p>`;
     } else h += `<p>Ninguém nesta lista.</p>`;
