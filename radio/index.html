@@ -75,6 +75,8 @@
   }
   .sec h2{font-family:Georgia,serif;font-size:1.05rem;font-weight:600}
   .sec p{color:var(--muted);font-size:.85rem;margin-top:3px}
+  a.sec{text-decoration:none;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+  a.sec:hover{border-color:var(--gold2);background:rgba(233,181,88,.06)}
   .chip{flex:0 0 auto;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
     border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:rgba(233,181,88,.07)}
   footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7}
@@ -116,10 +118,10 @@
       <div><h2>Programação</h2><p>A grade de programas da rádio está sendo preparada.</p></div>
       <span class="chip">Em breve</span>
     </div>
-    <div class="sec" id="podcasts">
-      <div><h2>Podcasts</h2><p>Mensagens e cultos para ouvir quando quiser.</p></div>
-      <span class="chip">Em breve</span>
-    </div>
+    <a class="sec" id="podcasts" href="https://radio.ministerioalvorada.com.br/public/radio_ad_alvorada/podcasts" target="_blank" rel="noopener">
+      <div><h2>Podcasts</h2><p>Pregações e mensagens para ouvir quando quiser. Já no ar: a pregação do Caio Martins (Êxodo 34:10).</p></div>
+      <span class="chip">Ouvir agora</span>
+    </a>
     <div class="sec" id="pedidos">
       <div><h2>Pedidos de louvor</h2><p>Em breve você poderá pedir seu louvor por aqui.</p></div>
       <span class="chip">Em breve</span>
