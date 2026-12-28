@@ -2,94 +2,200 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Rádio AD Alvorada — Ao vivo 24h</title>
 <meta name="description" content="Rádio web da Assembleia de Deus Ministério Alvorada, em Mantena/MG. Louvores e a Palavra de Deus 24 horas.">
 <meta name="theme-color" content="#0c0906">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/favicon-64.png">
+<link rel="apple-touch-icon" href="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rádio Alvorada">
 <style>
   :root{
-    --bg:#0c0906; --bg2:#171008; --card:#1d1409; --line:#3a2a12;
+    --bg:#0c0906; --bg2:#171008; --card:#1d1409;
+    --line:#3a2a12; --line2:#54401c;
     --gold:#e9b558; --gold2:#c8892a; --cream:#f6ead2; --muted:#b8a888;
+    --wa:#25d366;
+    --radius:22px;
   }
   *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{
     background:
-      radial-gradient(120% 60% at 50% -10%, rgba(232,160,50,.22), transparent 60%),
+      radial-gradient(130% 55% at 50% -8%, rgba(232,160,50,.25), transparent 62%),
+      radial-gradient(90% 40% at 50% 108%, rgba(200,137,42,.10), transparent 60%),
       linear-gradient(180deg, var(--bg2), var(--bg) 55%);
+    background-attachment:fixed;
     color:var(--cream);
     font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
     min-height:100vh; display:flex; flex-direction:column; align-items:center;
-    padding:28px 18px 40px;
+    padding:30px 18px calc(44px + env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color:transparent;
   }
   .wordmark{
     font-family:Georgia,"Times New Roman",serif; letter-spacing:.42em; text-indent:.42em;
-    font-size:.78rem; color:var(--gold); text-transform:uppercase; text-align:center;
+    font-size:.74rem; color:var(--gold); text-transform:uppercase; text-align:center; opacity:.92;
   }
   .rule{width:120px;height:2px;margin:14px auto 0;border-radius:2px;
     background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .hero-logo{width:104px;height:auto;margin-top:22px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
   h1{
     font-family:Georgia,"Times New Roman",serif; font-weight:600; text-align:center;
-    font-size:clamp(2rem,7vw,3.1rem); margin-top:18px; line-height:1.1;
+    font-size:clamp(2.1rem,7.5vw,3.2rem); margin-top:14px; line-height:1.08; letter-spacing:.01em;
   }
   h1 .gold{color:var(--gold)}
-  .sub{text-align:center;color:var(--muted);margin-top:10px;font-size:1rem;line-height:1.5}
+  .sub{text-align:center;color:var(--muted);margin-top:10px;font-size:1rem;line-height:1.55}
   .livebadge{
-    display:inline-flex;align-items:center;gap:8px;margin-top:18px;
-    border:1px solid var(--line);background:rgba(233,181,88,.08);
-    padding:7px 16px;border-radius:999px;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:9px;margin-top:20px;
+    border:1px solid var(--line2);background:rgba(233,181,88,.09);
+    padding:8px 18px;border-radius:999px;font-size:.84rem;letter-spacing:.14em;text-transform:uppercase;
+    box-shadow:inset 0 1px 0 rgba(246,234,210,.08);
   }
-  .dot{width:9px;height:9px;border-radius:50%;background:#ff5347;box-shadow:0 0 10px #ff5347;animation:pulse 1.6s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .dot{width:9px;height:9px;border-radius:50%;background:#ff5347;box-shadow:0 0 12px #ff5347;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
+  /* ---------- Player ---------- */
   .player{
-    margin-top:26px;width:100%;max-width:520px;background:linear-gradient(180deg,#241809,var(--card));
-    border:1px solid var(--line);border-radius:22px;padding:26px 22px 22px;
-    box-shadow:0 24px 60px rgba(0,0,0,.5);
+    margin-top:26px;width:100%;max-width:540px;
+    background:linear-gradient(165deg,#2a1c0a,var(--card) 58%);
+    border:1px solid var(--line2);border-radius:28px;padding:26px 24px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(246,234,210,.07);
   }
-  .np{display:flex;gap:16px;align-items:center}
-  .np img{width:76px;height:76px;border-radius:14px;object-fit:cover;border:1px solid var(--line);background:#0a0703}
+  .np{display:flex;gap:18px;align-items:center}
+  .np .artwrap{position:relative;flex:0 0 auto}
+  .np img{
+    width:96px;height:96px;border-radius:18px;object-fit:cover;display:block;
+    border:1px solid var(--line2);background:#0a0703;
+    box-shadow:0 12px 30px rgba(0,0,0,.55);
+  }
+  .np .artwrap::after{
+    content:"";position:absolute;inset:-14px;border-radius:26px;z-index:-1;
+    background:radial-gradient(circle,rgba(233,181,88,.35),transparent 70%);filter:blur(6px);
+  }
   .np .meta{min-width:0}
-  .np .label{font-size:.7rem;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
-  .np .title{font-family:Georgia,serif;font-size:1.15rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .np .artist{color:var(--muted);font-size:.9rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .progress{height:6px;background:#0a0703;border-radius:6px;margin-top:18px;overflow:hidden}
-  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:6px;transition:width .8s linear}
-  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:6px}
-  .controls{display:flex;align-items:center;gap:18px;margin-top:20px}
+  .np .label{font-size:.68rem;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+  .np .title{font-family:Georgia,serif;font-size:1.28rem;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .np .artist{color:var(--muted);font-size:.92rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .listeners{color:var(--muted);font-size:.78rem;margin-top:7px;display:flex;align-items:center;gap:6px}
+  .listeners svg{width:14px;height:14px;fill:var(--gold);opacity:.85;flex:0 0 auto}
+  .progress{height:7px;background:#0a0703;border-radius:7px;margin-top:20px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:7px;transition:width .8s linear}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:7px;font-variant-numeric:tabular-nums}
+  .controls{display:flex;align-items:center;gap:20px;margin-top:20px}
   #playBtn{
-    flex:0 0 auto;width:74px;height:74px;border-radius:50%;border:none;cursor:pointer;
+    flex:0 0 auto;width:78px;height:78px;border-radius:50%;border:none;cursor:pointer;
     background:radial-gradient(circle at 32% 28%, #ffd98a, var(--gold) 55%, var(--gold2));
-    color:#241703;font-size:1.7rem;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 10px 26px rgba(200,137,42,.45);
+    color:#241703;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 30px rgba(200,137,42,.5), inset 0 2px 3px rgba(255,255,255,.55);
+    transition:transform .15s ease, box-shadow .15s ease;
   }
-  #playBtn:active{transform:scale(.97)}
-  .vol{display:flex;align-items:center;gap:10px;flex:1;color:var(--muted)}
-  .vol input{flex:1;accent-color:var(--gold);height:4px}
-  .next{margin-top:16px;color:var(--muted);font-size:.85rem;border-top:1px dashed var(--line);padding-top:12px}
+  #playBtn:hover{transform:scale(1.04)}
+  #playBtn:active{transform:scale(.96)}
+  #playBtn svg{width:30px;height:30px;fill:#241703}
+  #playBtn .ic-pause{display:none}
+  #playBtn.playing .ic-play{display:none}
+  #playBtn.playing .ic-pause{display:block}
+  .vol{display:flex;align-items:center;gap:11px;flex:1;color:var(--muted)}
+  .vol svg{width:20px;height:20px;fill:var(--muted);flex:0 0 auto}
+  .vol input{flex:1;accent-color:var(--gold);height:4px;cursor:pointer}
+  .next{margin-top:18px;color:var(--muted);font-size:.87rem;border-top:1px dashed var(--line);padding-top:13px}
   .next b{color:var(--cream);font-weight:600}
 
-  nav.sections{margin-top:30px;width:100%;max-width:520px;display:grid;gap:12px}
-  .sec{
-    border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(255,255,255,.02);
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  /* ---------- Instalar app ---------- */
+  #installBtn{
+    margin-top:20px;width:100%;max-width:540px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:11px;
+    border:1px solid var(--gold2);border-radius:18px;padding:15px 20px;
+    background:linear-gradient(180deg, rgba(233,181,88,.16), rgba(233,181,88,.06));
+    color:var(--cream);font-size:1rem;font-weight:600;
+    box-shadow:0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(246,234,210,.1);
+    transition:transform .15s ease, background .2s ease;
   }
-  .sec h2{font-family:Georgia,serif;font-size:1.05rem;font-weight:600}
-  .sec p{color:var(--muted);font-size:.85rem;margin-top:3px}
-  a.sec{text-decoration:none;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
-  a.sec:hover{border-color:var(--gold2);background:rgba(233,181,88,.06)}
-  .chip{flex:0 0 auto;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
-    border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:rgba(233,181,88,.07)}
-  .sec.col{flex-direction:column;align-items:stretch}
-  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .grade{margin-top:12px;display:grid;gap:7px}
-  .grade .row{display:flex;justify-content:space-between;gap:12px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.22);font-size:.86rem}
+  #installBtn:hover{transform:translateY(-1px);background:linear-gradient(180deg, rgba(233,181,88,.22), rgba(233,181,88,.09))}
+  #installBtn:active{transform:scale(.99)}
+  #installBtn svg{width:21px;height:21px;fill:var(--gold);flex:0 0 auto}
+  #installBtn small{display:block;font-weight:400;color:var(--muted);font-size:.78rem;margin-top:2px}
+  #installBtn .txt{text-align:left;line-height:1.3}
+  .ios-help{
+    margin-top:12px;width:100%;max-width:540px;display:none;
+    border:1px dashed var(--line2);border-radius:16px;padding:14px 18px;
+    color:var(--muted);font-size:.88rem;line-height:1.6;background:rgba(255,255,255,.02);
+  }
+  .ios-help.show{display:block}
+  .ios-help b{color:var(--cream)}
+  .ios-help .step{display:flex;gap:10px;margin-top:6px}
+  .ios-help .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;margin-top:1px;
+    background:rgba(233,181,88,.15);border:1px solid var(--line2);color:var(--gold);
+    font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ---------- Seções ---------- */
+  main.sections{margin-top:26px;width:100%;max-width:540px;display:grid;gap:14px}
+  .sec{
+    border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.012));
+    box-shadow:0 14px 34px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .sec h2{font-family:Georgia,serif;font-size:1.12rem;font-weight:600;display:flex;align-items:center;gap:10px}
+  .sec h2 svg{width:20px;height:20px;fill:var(--gold);flex:0 0 auto}
+  .sec .desc{color:var(--muted);font-size:.88rem;margin-top:5px;line-height:1.55}
+  a.sec-link{text-decoration:none;color:inherit;display:block;transition:border-color .2s, transform .15s}
+  a.sec-link:hover{border-color:var(--gold2);transform:translateY(-1px)}
+  .chip{flex:0 0 auto;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+    border:1px solid var(--line2);padding:6px 11px;border-radius:999px;background:rgba(233,181,88,.08);white-space:nowrap}
+  .chip.soon{color:var(--muted);border-color:var(--line)}
+
+  /* grade de programação + semana da igreja */
+  .grade{margin-top:13px;display:grid;gap:8px}
+  .grade .row{
+    display:flex;justify-content:space-between;gap:12px;padding:10px 13px;
+    border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.22);font-size:.9rem;
+  }
   .grade .row .hora{color:var(--gold);font-weight:600;white-space:nowrap}
   .grade .row .prog{color:var(--cream);text-align:right}
-  .grade-title{margin-top:14px;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-  .minist{color:var(--muted);font-size:.85rem;margin-top:12px;line-height:1.6}
+  .grade-title{margin-top:16px;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  .minist{color:var(--muted);font-size:.86rem;margin-top:13px;line-height:1.6}
   .minist b{color:var(--cream);font-weight:600}
-  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7}
+
+  /* ---------- Pedidos de oração ---------- */
+  .pray-form{margin-top:15px;display:grid;gap:11px}
+  .pray-form label{font-size:.8rem;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;display:block}
+  .pray-form input,.pray-form textarea{
+    width:100%;margin-top:5px;padding:13px 14px;border-radius:13px;
+    border:1px solid var(--line2);background:#120c04;color:var(--cream);
+    font:inherit;font-size:.95rem;text-transform:none;letter-spacing:0;resize:vertical;
+  }
+  .pray-form input:focus,.pray-form textarea:focus{outline:2px solid var(--gold2);outline-offset:1px;border-color:var(--gold)}
+  .pray-form ::placeholder{color:#7d6c4e}
+  .wa-btn{
+    margin-top:2px;display:flex;align-items:center;justify-content:center;gap:10px;
+    border:none;cursor:pointer;border-radius:14px;padding:15px 18px;
+    background:linear-gradient(180deg,#2be07a,var(--wa) 55%,#1eb856);
+    color:#062b16;font-size:1rem;font-weight:700;
+    box-shadow:0 12px 26px rgba(37,211,102,.28), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .wa-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .wa-btn:active{transform:scale(.99)}
+  .wa-btn svg{width:22px;height:22px;fill:#062b16;flex:0 0 auto}
+  .wa-line{margin-top:13px;text-align:center;font-size:.9rem;color:var(--muted)}
+  .wa-line a{color:var(--wa);font-weight:700;text-decoration:none;white-space:nowrap}
+  .wa-line a:hover{text-decoration:underline}
+
+  footer{margin-top:36px;text-align:center;color:var(--muted);font-size:.87rem;line-height:1.75}
   footer a{color:var(--gold);text-decoration:none}
+  footer .wa-foot a{color:var(--wa);font-weight:600}
+  @media (max-width:420px){
+    .np img{width:82px;height:82px}
+    .np .title{font-size:1.14rem}
+    #playBtn{width:70px;height:70px}
+  }
 </style>
 </head>
 <body>
@@ -97,24 +203,33 @@
   <div class="wordmark">Assembleia de Deus &middot; Ministério Alvorada</div>
   <div class="rule"></div>
 
+  <img class="hero-logo" src="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/logo-alvorada.png" alt="Logo da Assembleia de Deus Ministério Alvorada">
   <h1>Rádio <span class="gold">AD Alvorada</span></h1>
   <p class="sub">Ao vivo 24h — louvores e a Palavra<br>Mantena &middot; Minas Gerais</p>
   <div class="livebadge"><span class="dot"></span> No ar agora</div>
 
   <section class="player" aria-label="Player da rádio">
     <div class="np">
-      <img id="npArt" alt="Capa da faixa atual" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+      <div class="artwrap"><img id="npArt" alt="Capa da faixa atual" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div>
       <div class="meta">
         <div class="label">Tocando agora</div>
         <div class="title" id="npTitle">Rádio AD Alvorada</div>
         <div class="artist" id="npArtist">Toque em tocar para ouvir</div>
+        <div class="listeners" id="npListeners" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z"/></svg>
+          <span id="npListenersTxt"></span>
+        </div>
       </div>
     </div>
     <div class="progress"><i id="npBar"></i></div>
     <div class="times"><span id="tElapsed">--:--</span><span id="tDuration">--:--</span></div>
     <div class="controls">
-      <button id="playBtn" aria-label="Tocar ou pausar">&#9654;</button>
-      <label class="vol"><span aria-hidden="true">&#128266;</span>
+      <button id="playBtn" aria-label="Tocar ou pausar">
+        <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <label class="vol">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
         <input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume">
       </label>
     </div>
@@ -122,10 +237,23 @@
     <audio id="audio" preload="none" src="https://radio.ministerioalvorada.com.br/listen/radio_ad_alvorada/radio.mp3"></audio>
   </section>
 
-  <nav class="sections">
-    <div class="sec col" id="programacao">
+  <button id="installBtn" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v7.6l2.3-2.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L11 11.6V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>
+    <span class="txt">&#128241; Instalar o app da rádio<small>Ícone na tela inicial, abre em tela cheia</small></span>
+  </button>
+  <div class="ios-help" id="iosHelp">
+    <b>Para instalar no iPhone:</b>
+    <div class="step"><span class="n">1</span><span>Toque no botão <b>Compartilhar</b> do Safari (o quadradinho com a seta para cima).</span></div>
+    <div class="step"><span class="n">2</span><span>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>. Pronto: o ícone da rádio aparece na sua tela!</span></div>
+  </div>
+
+  <main class="sections">
+    <section class="sec" id="programacao">
       <div class="sec-head">
-        <div><h2>Programação</h2><p>A grade da rádio e a semana da nossa igreja.</p></div>
+        <div>
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg>Programação</h2>
+          <p class="desc">A grade da rádio e a semana da nossa igreja.</p>
+        </div>
         <span class="chip">No ar</span>
       </div>
       <div class="grade">
@@ -143,25 +271,64 @@
         <div class="row"><span class="hora">Domingo</span><span class="prog">EBD às 9h · Culto de Celebração às 19h</span></div>
       </div>
       <p class="minist"><b>Ministérios:</b> Dança · Casais · Jovens Conectados · Alvo Kids (com célula no bairro Alvorada) · Homens Forjados · Adolescentes Energize · Alvorada Music</p>
-    </div>
-    <a class="sec" id="podcasts" href="https://radio.ministerioalvorada.com.br/public/radio_ad_alvorada/podcasts" target="_blank" rel="noopener">
-      <div><h2>Podcasts</h2><p>Pregações e mensagens para ouvir quando quiser. Já no ar: a pregação do Caio Martins (Êxodo 34:10).</p></div>
-      <span class="chip">Ouvir agora</span>
+    </section>
+
+    <a class="sec sec-link" id="podcasts" href="https://radio.ministerioalvorada.com.br/public/radio_ad_alvorada/podcasts" target="_blank" rel="noopener">
+      <div class="sec-head">
+        <div>
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22H8v2h8v-2h-3v-2.06A9 9 0 0 0 21 11z"/></svg>Podcasts</h2>
+          <p class="desc">Pregações e mensagens para ouvir quando quiser. Já no ar: a pregação do Caio Martins (Êxodo 34:10).</p>
+        </div>
+        <span class="chip">Ouvir agora</span>
+      </div>
     </a>
-    <div class="sec" id="pedidos">
-      <div><h2>Pedidos de louvor</h2><p>Em breve você poderá pedir seu louvor por aqui.</p></div>
-      <span class="chip">Em breve</span>
-    </div>
-  </nav>
+
+    <section class="sec" id="oracao">
+      <div class="sec-head">
+        <div>
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>Pedidos de Oração</h2>
+          <p class="desc">Precisa de oração? Manda seu pedido que o Pastor Anderson ora com você.</p>
+        </div>
+        <span class="chip">Aberto</span>
+      </div>
+      <form class="pray-form" id="prayForm">
+        <div>
+          <label for="prayName">Seu nome</label>
+          <input id="prayName" name="nome" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" required>
+        </div>
+        <div>
+          <label for="prayText">Pedido de oração</label>
+          <textarea id="prayText" name="pedido" rows="4" placeholder="Escreva aqui o seu pedido de oração..." required></textarea>
+        </div>
+        <button class="wa-btn" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          Enviar pelo WhatsApp
+        </button>
+      </form>
+      <p class="wa-line">WhatsApp do Pastor Anderson: <a href="https://wa.me/5533998594014" target="_blank" rel="noopener">(33) 99859-4014</a></p>
+    </section>
+
+    <section class="sec" id="pedidos">
+      <div class="sec-head">
+        <div>
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>Pedidos de louvor</h2>
+          <p class="desc">Em breve você poderá pedir seu louvor por aqui.</p>
+        </div>
+        <span class="chip soon">Em breve</span>
+      </div>
+    </section>
+  </main>
 
   <footer>
     Assembleia de Deus Ministério Alvorada &mdash; Mantena/MG<br>
+    <span class="wa-foot">WhatsApp do Pastor Anderson: <a href="https://wa.me/5533998594014" target="_blank" rel="noopener">(33) 99859-4014</a></span><br>
     <a href="https://ministerioalvorada.com.br/">ministerioalvorada.com.br</a>
   </footer>
 
 <script>
   var STREAM = "https://radio.ministerioalvorada.com.br/listen/radio_ad_alvorada/radio.mp3";
   var API = "https://radio.ministerioalvorada.com.br/api/nowplaying/radio_ad_alvorada";
+  var WA_NUMBER = "5533998594014";
   var audio = document.getElementById('audio');
   var playBtn = document.getElementById('playBtn');
   var vol = document.getElementById('vol');
@@ -174,16 +341,23 @@
     if (playing) {
       audio.pause();
       audio.removeAttribute('src'); audio.load(); // solta o stream; ao voltar, pega o ao vivo atual
-      playing = false; playBtn.innerHTML = '&#9654;';
+      playing = false; playBtn.classList.remove('playing');
     } else {
       audio.src = STREAM;
       var p = audio.play();
       if (p) { p.catch(function(){ /* navegador aguardando interação */ }); }
-      playing = true; playBtn.innerHTML = '&#10073;&#10073;';
+      playing = true; playBtn.classList.add('playing');
       refresh();
     }
   });
-  audio.addEventListener('pause', function(){ if (playing){ playing=false; playBtn.innerHTML='&#9654;'; } });
+  audio.addEventListener('pause', function(){ if (playing){ playing=false; playBtn.classList.remove('playing'); } });
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'Rádio AD Alvorada', artist: 'Assembleia de Deus Ministério Alvorada',
+      artwork: [{src:'https://radio.ministerioalvorada.com.br/static/uploads/radio-app/icon-512.png', sizes:'512x512', type:'image/png'}]
+    });
+  }
 
   function fmt(s){ if(!isFinite(s)||s<0) s=0; var m=Math.floor(s/60), r=Math.floor(s%60); return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
 
@@ -195,6 +369,23 @@
       document.getElementById('npArtist').textContent =
         (d.live && d.live.is_live) ? 'Transmissão ao vivo' : (song.artist || 'Programação musical 24h');
       if (song.art) document.getElementById('npArt').src = song.art;
+      var lv = d.listeners && d.listeners.current;
+      var lvBox = document.getElementById('npListeners');
+      if (typeof lv === 'number') {
+        lvBox.hidden = false;
+        document.getElementById('npListenersTxt').textContent =
+          lv === 1 ? '1 ouvinte agora' : lv + ' ouvintes agora';
+      }
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: title,
+            artist: (d.live && d.live.is_live) ? 'Ao vivo — AD Alvorada' : (song.artist || 'Rádio AD Alvorada'),
+            album: 'Rádio AD Alvorada',
+            artwork: song.art ? [{src: song.art}] : [{src:'https://radio.ministerioalvorada.com.br/static/uploads/radio-app/icon-512.png', sizes:'512x512', type:'image/png'}]
+          });
+        } catch(e) { /* mantém a metadata padrão */ }
+      }
       elapsed = np.elapsed || 0; duration = np.duration || 0;
       var nx = d.playing_next && d.playing_next.song;
       var box = document.getElementById('npNext');
@@ -214,6 +405,53 @@
 
   refresh();
   setInterval(refresh, 15000);
+
+  /* ---------- Pedido de oração -> WhatsApp ---------- */
+  document.getElementById('prayForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var nome = document.getElementById('prayName').value.trim();
+    var pedido = document.getElementById('prayText').value.trim();
+    if (!nome || !pedido) return;
+    var msg = 'Paz, Pastor Anderson! Meu nome é ' + nome + '. Meu pedido de oração: ' + pedido;
+    window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+  });
+
+  /* ---------- Instalação do app (PWA) ---------- */
+  var deferredPrompt = null;
+  var installBtn = document.getElementById('installBtn');
+  var iosHelp = document.getElementById('iosHelp');
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) { installBtn.style.display = 'none'; }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener('appinstalled', function(){
+    installBtn.style.display = 'none';
+    iosHelp.classList.remove('show');
+  });
+  installBtn.addEventListener('click', function(){
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+    } else if (isIOS) {
+      iosHelp.classList.toggle('show');
+      iosHelp.scrollIntoView({behavior:'smooth', block:'nearest'});
+    } else {
+      iosHelp.innerHTML = '<b>Para instalar:</b><div class="step"><span class="n">1</span><span>Toque no menu do navegador (&#8942;) no canto da tela.</span></div><div class="step"><span class="n">2</span><span>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Pronto!</span></div>';
+      iosHelp.classList.toggle('show');
+      iosHelp.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+  });
+
+  /* ---------- Service worker ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){ /* sem SW, a página segue normal */ });
+    });
+  }
 </script>
 </body>
 </html>
