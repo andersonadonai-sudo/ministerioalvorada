@@ -79,6 +79,17 @@
   a.sec:hover{border-color:var(--gold2);background:rgba(233,181,88,.06)}
   .chip{flex:0 0 auto;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
     border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:rgba(233,181,88,.07)}
+
+  .pray-form{margin-top:14px;display:grid;gap:10px;width:100%}
+  .pray-form label{font-size:.78rem;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;display:block;text-align:left}
+  .pray-form input,.pray-form textarea{width:100%;margin-top:5px;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#120c04;color:var(--cream);font:inherit;font-size:.95rem;text-transform:none;letter-spacing:0;resize:vertical}
+  .pray-form input:focus,.pray-form textarea:focus{outline:2px solid var(--gold2);border-color:var(--gold)}
+  .wa-btn{margin-top:2px;display:flex;align-items:center;justify-content:center;gap:9px;border:none;cursor:pointer;border-radius:13px;padding:14px 16px;background:linear-gradient(180deg,#2be07a,#25d366 55%,#1eb856);color:#062b16;font-size:.98rem;font-weight:700;width:100%}
+  .wa-line{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+  .wa-line a{color:#25d366;font-weight:700;text-decoration:none;white-space:nowrap}
+  .sec-block{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(255,255,255,.02)}
+  .sec-block h2{font-family:Georgia,serif;font-size:1.05rem;font-weight:600}
+  .sec-block .desc{color:var(--muted);font-size:.85rem;margin-top:3px}
   footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7}
   footer a{color:var(--gold);text-decoration:none}
 </style>
@@ -122,6 +133,15 @@
       <div><h2>Podcasts</h2><p>Pregações e mensagens para ouvir quando quiser. Já no ar: a pregação do Caio Martins (Êxodo 34:10).</p></div>
       <span class="chip">Ouvir agora</span>
     </a>
+    <div class="sec-block" id="oracao">
+      <div><h2>Pedidos de Ora&ccedil;&atilde;o</h2><p class="desc">Precisa de ora&ccedil;&atilde;o? Manda seu pedido que o Pastor Anderson ora com voc&ecirc;.</p></div>
+      <form class="pray-form" id="prayForm">
+        <div><label for="prayName">Seu nome</label><input id="prayName" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" required></div>
+        <div><label for="prayText">Pedido de ora&ccedil;&atilde;o</label><textarea id="prayText" rows="4" placeholder="Escreva aqui o seu pedido de ora&ccedil;&atilde;o..." required></textarea></div>
+        <button class="wa-btn" type="submit">Enviar pelo WhatsApp</button>
+      </form>
+      <p class="wa-line">WhatsApp do Pastor Anderson: <a href="https://wa.me/5533998594014" target="_blank" rel="noopener">(33) 99859-4014</a></p>
+    </div>
     <div class="sec" id="pedidos">
       <div><h2>Pedidos de louvor</h2><p>Em breve você poderá pedir seu louvor por aqui.</p></div>
       <span class="chip">Em breve</span>
@@ -130,6 +150,7 @@
 
   <footer>
     Assembleia de Deus Ministério Alvorada &mdash; Mantena/MG<br>
+    WhatsApp do Pastor Anderson: <a href="https://wa.me/5533998594014" target="_blank" rel="noopener" style="color:#25d366;font-weight:600">(33) 99859-4014</a><br>
     <a href="https://ministerioalvorada.com.br/">ministerioalvorada.com.br</a>
   </footer>
 
@@ -186,6 +207,15 @@
     }
   }, 1000);
 
+
+  document.getElementById('prayForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var nome = document.getElementById('prayName').value.trim();
+    var pedido = document.getElementById('prayText').value.trim();
+    if (!nome || !pedido) return;
+    var msg = 'Paz, Pastor Anderson! Meu nome é ' + nome + '. Meu pedido de oração: ' + pedido;
+    window.open('https://wa.me/5533998594014?text=' + encodeURIComponent(msg), '_blank');
+  });
   refresh();
   setInterval(refresh, 15000);
 </script>
