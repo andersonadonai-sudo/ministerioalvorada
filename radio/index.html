@@ -37,7 +37,38 @@
     min-height:100vh; display:flex; flex-direction:column; align-items:center;
     padding:34px 18px calc(48px + env(safe-area-inset-bottom));
     -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
   }
+  body>*{position:relative;z-index:1}
+
+  /* ---------- Fundo ambiente animado ---------- */
+  .ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .ambient i{position:absolute;border-radius:50%;filter:blur(70px)}
+  .ambient i:nth-child(1){
+    width:58vw;height:58vw;left:-16vw;top:-20vw;
+    background:radial-gradient(circle,rgba(238,194,106,.20),transparent 65%);
+    animation:drift1 26s ease-in-out infinite alternate;
+  }
+  .ambient i:nth-child(2){
+    width:46vw;height:46vw;right:-14vw;top:34vh;
+    background:radial-gradient(circle,rgba(200,137,42,.15),transparent 65%);
+    animation:drift2 34s ease-in-out infinite alternate;
+  }
+  .ambient i:nth-child(3){
+    width:40vw;height:40vw;left:-10vw;bottom:-16vh;
+    background:radial-gradient(circle,rgba(233,181,88,.10),transparent 65%);
+    animation:drift1 38s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes drift1{to{transform:translate(6vw,4vh) scale(1.12)}}
+  @keyframes drift2{to{transform:translate(-5vw,-6vh) scale(1.09)}}
+
+  /* ---------- Entrada suave ---------- */
+  .fadeup{animation:fadeUp .85s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .js .reveal{opacity:0;transform:translateY(24px)}
+  .reveal{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+  .reveal.in{opacity:1;transform:none}
+
   .wordmark{
     font-family:Georgia,"Times New Roman",serif; letter-spacing:.42em; text-indent:.42em;
     font-size:.74rem; color:var(--gold); text-transform:uppercase; text-align:center; opacity:.92;
@@ -47,6 +78,11 @@
   .hero-logo{
     width:118px;height:auto;margin-top:24px;
     filter:drop-shadow(0 10px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(233,181,88,.28));
+    animation:logoGlow 5s ease-in-out infinite;
+  }
+  @keyframes logoGlow{
+    0%,100%{filter:drop-shadow(0 10px 30px rgba(0,0,0,.65)) drop-shadow(0 0 20px rgba(233,181,88,.22))}
+    50%{filter:drop-shadow(0 10px 30px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(233,181,88,.42))}
   }
   h1{
     font-family:Georgia,"Times New Roman",serif; font-weight:600; text-align:center;
@@ -55,9 +91,12 @@
   }
   h1 .gold{
     color:var(--gold);
-    background:linear-gradient(180deg,#f6d488, var(--gold-strong) 55%, var(--gold2));
+    background:linear-gradient(100deg,#f6d488, var(--gold-strong) 32%, #fff3cf 50%, var(--gold-strong) 68%, var(--gold2));
+    background-size:220% auto;
     -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    animation:shine 7s linear infinite;
   }
+  @keyframes shine{to{background-position:220% center}}
   .sub{text-align:center;color:var(--muted);margin-top:11px;font-size:1rem;line-height:1.55}
   .slogan{
     font-family:Georgia,"Times New Roman",serif; font-style:italic; text-align:center;
@@ -90,7 +129,14 @@
     content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;
     background:radial-gradient(90% 60% at 50% 0%, rgba(238,194,106,.10), transparent 60%);
   }
-  .np{display:flex;gap:20px;align-items:center;position:relative}
+  .player::after{
+    content:"";position:absolute;inset:-1px;border-radius:31px;pointer-events:none;opacity:0;transition:opacity .6s;
+    background:linear-gradient(120deg,transparent 30%,rgba(246,212,136,.14) 48%,transparent 62%);
+    background-size:250% 100%;background-position:120% 0;
+  }
+  .player.playing::after{opacity:1;animation:cardShine 5.5s ease-in-out infinite}
+  @keyframes cardShine{0%{background-position:130% 0}55%,100%{background-position:-130% 0}}
+  .np{display:flex;gap:20px;align-items:center;position:relative;z-index:1}
   .np .artwrap{position:relative;flex:0 0 auto}
   .np img{
     width:116px;height:116px;border-radius:20px;object-fit:cover;display:block;position:relative;z-index:1;
@@ -138,10 +184,10 @@
   .np .artist{color:var(--muted);font-size:.95rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .listeners{color:var(--muted);font-size:.79rem;margin-top:8px;display:flex;align-items:center;gap:6px}
   .listeners svg{width:14px;height:14px;fill:var(--gold);opacity:.85;flex:0 0 auto}
-  .progress{height:8px;background:#0a0703;border-radius:8px;margin-top:22px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.85)}
+  .progress{height:8px;background:#0a0703;border-radius:8px;margin-top:22px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.85);position:relative;z-index:1}
   .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:8px;transition:width .8s linear;box-shadow:0 0 10px rgba(233,181,88,.45)}
-  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:8px;font-variant-numeric:tabular-nums}
-  .controls{display:flex;align-items:center;gap:22px;margin-top:22px;position:relative}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:8px;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+  .controls{display:flex;align-items:center;gap:22px;margin-top:22px;position:relative;z-index:1}
   #playBtn{
     flex:0 0 auto;width:88px;height:88px;border-radius:50%;border:none;cursor:pointer;
     background:radial-gradient(circle at 32% 28%, #ffdf9e, var(--gold-strong) 55%, var(--gold2));
@@ -176,8 +222,35 @@
     background:radial-gradient(circle at 35% 30%, #ffdf9e, var(--gold-strong) 60%, var(--gold2));
     box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
   }
-  .next{margin-top:20px;color:var(--muted);font-size:.88rem;border-top:1px dashed var(--line);padding-top:14px}
+  .next{margin-top:20px;color:var(--muted);font-size:.88rem;border-top:1px dashed var(--line);padding-top:14px;position:relative;z-index:1}
   .next b{color:var(--cream);font-weight:600}
+
+  /* ---------- Mini player fixo ---------- */
+  .miniplayer{
+    position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;
+    max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;
+    padding:10px 12px;border-radius:18px;
+    background:rgba(22,15,6,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line2);box-shadow:0 18px 44px rgba(0,0,0,.6), inset 0 1px 0 rgba(246,234,210,.08);
+    transform:translateY(150%);transition:transform .45s cubic-bezier(.2,.7,.3,1);
+  }
+  .miniplayer.show{transform:none}
+  .miniplayer img{width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid var(--line2);flex:0 0 auto;background:#0a0703}
+  .mp-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .mp-title{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-sub{color:var(--muted);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+  #mpBtn{
+    flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;
+    background:radial-gradient(circle at 32% 28%, #ffdf9e, var(--gold-strong) 55%, var(--gold2));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 20px rgba(200,137,42,.45), inset 0 1px 2px rgba(255,255,255,.55);
+    transition:transform .15s ease;
+  }
+  #mpBtn:active{transform:scale(.94)}
+  #mpBtn svg{width:20px;height:20px;fill:#241703}
+  #mpBtn .ic-pause{display:none}
+  #mpBtn.playing .ic-play{display:none}
+  #mpBtn.playing .ic-pause{display:block}
 
   /* ---------- Instalar app ---------- */
   #installBtn{
@@ -235,6 +308,7 @@
   .grade .row{
     display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;
     border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);font-size:.92rem;
+    transition:border-color .35s, background .35s, box-shadow .35s;
   }
   .grade .row .hora{
     color:var(--gold);font-weight:700;white-space:nowrap;font-size:.8rem;letter-spacing:.04em;
@@ -242,9 +316,80 @@
     padding:4px 11px;border-radius:999px;
   }
   .grade .row .prog{color:var(--cream);text-align:right;line-height:1.4}
+  .grade .row.now{
+    border-color:var(--gold2);
+    background:linear-gradient(90deg,rgba(233,181,88,.16),rgba(233,181,88,.04));
+    box-shadow:0 0 0 1px rgba(233,181,88,.28), 0 10px 26px rgba(0,0,0,.35);
+  }
+  .grade .row.today{border-color:var(--line2);background:rgba(233,181,88,.07)}
+  .tag{
+    display:none;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+    padding:3px 9px;border-radius:999px;margin-left:9px;vertical-align:2px;white-space:nowrap;
+  }
+  .tag-now{background:#ff5347;color:#fff;box-shadow:0 0 12px rgba(255,83,71,.5);animation:pulse 1.6s infinite}
+  .tag-today{background:rgba(233,181,88,.18);color:var(--gold);border:1px solid var(--line2)}
+  .grade .row.now .tag-now{display:inline-flex}
+  .grade .row.today .tag-today{display:inline-flex}
   .grade-title{margin-top:18px;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
   .minist{color:var(--muted);font-size:.87rem;margin-top:14px;line-height:1.65}
   .minist b{color:var(--cream);font-weight:600}
+
+  /* ---------- Apoiadores / Patrocinadores ---------- */
+  .sponsor-grid{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+  .sponsor-card{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;
+    padding:20px 14px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);
+    text-decoration:none;color:var(--cream);
+    transition:border-color .2s, transform .15s, box-shadow .2s;
+  }
+  a.sponsor-card:hover{border-color:var(--gold2);transform:translateY(-2px);box-shadow:0 16px 32px rgba(0,0,0,.4)}
+  .sponsor-card img{
+    width:100%;height:64px;object-fit:contain;border-radius:10px;padding:8px;
+    background:rgba(247,236,212,.96);
+  }
+  .sponsor-initial{
+    width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-size:1.5rem;font-weight:700;color:#241703;
+    background:radial-gradient(circle at 32% 28%, #ffdf9e, var(--gold-strong) 55%, var(--gold2));
+    box-shadow:0 8px 20px rgba(200,137,42,.35);
+  }
+  .sponsor-card .sname{font-weight:600;font-size:.95rem;line-height:1.35}
+  .sponsor-card .svisit{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .sponsor-cta{
+    border:1.5px dashed var(--gold2);
+    background:linear-gradient(180deg,rgba(233,181,88,.12),rgba(233,181,88,.03));
+    grid-column:span 2;
+  }
+  .sponsor-cta .plus{
+    width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line2);background:rgba(233,181,88,.12);
+  }
+  .sponsor-cta .plus svg{width:24px;height:24px;fill:var(--gold)}
+  .sponsor-cta .stext{color:var(--muted);font-size:.86rem;line-height:1.55;max-width:300px}
+  .sponsor-btn{
+    margin-top:2px;display:inline-flex;align-items:center;gap:9px;
+    border-radius:999px;padding:12px 20px;text-decoration:none;
+    background:linear-gradient(180deg,#2be07a,var(--wa) 55%,#1eb856);
+    color:#062b16;font-size:.94rem;font-weight:700;
+    box-shadow:0 12px 26px rgba(37,211,102,.28), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .sponsor-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .sponsor-btn:active{transform:scale(.98)}
+  .sponsor-btn svg{width:19px;height:19px;fill:#062b16;flex:0 0 auto}
+  .fmt{margin-top:18px;border-top:1px dashed var(--line);padding-top:15px;color:var(--muted);font-size:.9rem;line-height:1.6}
+  .fmt b{color:var(--cream);font-weight:600}
+  .fmt ul{margin-top:6px}
+  .fmt li{list-style:none;position:relative;padding-left:20px;margin-top:6px}
+  .fmt li::before{
+    content:"";position:absolute;left:2px;top:.52em;width:7px;height:7px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 8px rgba(233,181,88,.6);
+  }
+  @media (max-width:420px){
+    .sponsor-cta{grid-column:span 1}
+    .sponsor-grid{grid-template-columns:1fr 1fr}
+    .sponsor-cta{grid-column:1 / -1}
+  }
 
   /* ---------- Pedidos de oração ---------- */
   .pray-form{margin-top:16px;display:grid;gap:12px}
@@ -288,22 +433,33 @@
     .eq i{animation:none;transform:scaleY(.6)}
     .player.playing .artwrap::after{animation:none}
     .player.playing #playBtn{animation:none}
+    .player.playing::after{animation:none}
     .livebadge .dot{animation:none}
+    .tag-now{animation:none}
+    .fadeup{animation:none}
+    .hero-logo{animation:none}
+    h1 .gold{animation:none}
+    .ambient i{animation:none}
+    .js .reveal{opacity:1;transform:none}
+    .reveal{transition:none}
+    .miniplayer{transition:none}
   }
 </style>
 </head>
 <body>
 
-  <div class="wordmark">Assembleia de Deus &middot; Ministério Alvorada</div>
-  <div class="rule"></div>
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <img class="hero-logo" src="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/logo-alvorada.png" alt="Logo da Assembleia de Deus Ministério Alvorada">
-  <h1>Rádio <span class="gold">AD Alvorada</span></h1>
-  <p class="sub">Ao vivo 24h — louvores e a Palavra<br>Mantena &middot; Minas Gerais</p>
-  <p class="slogan">&ldquo;Mais que uma igreja, uma família, um lugar para pertencer.&rdquo;</p>
-  <div class="livebadge" id="liveBadge"><span class="dot"></span><span id="liveBadgeTxt">No ar agora</span></div>
+  <div class="wordmark fadeup">Assembleia de Deus &middot; Ministério Alvorada</div>
+  <div class="rule fadeup" style="animation-delay:.06s"></div>
 
-  <section class="player" id="playerCard" aria-label="Player da rádio">
+  <img class="hero-logo fadeup" style="animation-delay:.12s" src="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/logo-alvorada.png" alt="Logo da Assembleia de Deus Ministério Alvorada">
+  <h1 class="fadeup" style="animation-delay:.18s">Rádio <span class="gold">AD Alvorada</span></h1>
+  <p class="sub fadeup" style="animation-delay:.24s">Ao vivo 24h — louvores e a Palavra<br>Mantena &middot; Minas Gerais</p>
+  <p class="slogan fadeup" style="animation-delay:.3s">&ldquo;Mais que uma igreja, uma família, um lugar para pertencer.&rdquo;</p>
+  <div class="livebadge fadeup" style="animation-delay:.36s" id="liveBadge"><span class="dot"></span><span id="liveBadgeTxt">No ar agora</span></div>
+
+  <section class="player fadeup" style="animation-delay:.44s" id="playerCard" aria-label="Player da rádio">
     <div class="np">
       <div class="artwrap"><img id="npArt" alt="Capa da faixa atual" src="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/logo-alvorada.png"></div>
       <div class="meta">
@@ -335,7 +491,7 @@
     <audio id="audio" preload="none" src="https://radio.ministerioalvorada.com.br/listen/radio_ad_alvorada/radio.mp3"></audio>
   </section>
 
-  <button id="installBtn" type="button">
+  <button id="installBtn" class="fadeup" style="animation-delay:.52s" type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v7.6l2.3-2.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L11 11.6V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>
     <span class="txt">&#128241; Instalar o app da rádio<small>Ícone na tela inicial, abre em tela cheia e toca em segundo plano</small></span>
   </button>
@@ -346,7 +502,7 @@
   </div>
 
   <main class="sections">
-    <section class="sec" id="programacao">
+    <section class="sec reveal" id="programacao">
       <div class="sec-head">
         <div>
           <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></span>Programação</h2>
@@ -354,25 +510,25 @@
         </div>
         <span class="chip">No ar</span>
       </div>
-      <div class="grade">
-        <div class="row"><span class="hora">06h–09h</span><span class="prog">Manhã de Louvores — todos os dias</span></div>
-        <div class="row"><span class="hora">12h</span><span class="prog">Pregação do Meio-Dia</span></div>
+      <div class="grade" id="gradeRadio">
+        <div class="row" data-days="0,1,2,3,4,5,6" data-start="6" data-end="9"><span class="hora">06h–09h</span><span class="prog">Manhã de Louvores — todos os dias<span class="tag tag-now">Agora</span></span></div>
+        <div class="row" data-days="0,1,2,3,4,5,6" data-start="12" data-end="13"><span class="hora">12h</span><span class="prog">Pregação do Meio-Dia<span class="tag tag-now">Agora</span></span></div>
         <div class="row"><span class="hora">De hora em hora</span><span class="prog">Agenda da Igreja, vinhetas e avisos</span></div>
-        <div class="row"><span class="hora">Nos cultos</span><span class="prog">Culto ao vivo com o locutor</span></div>
-        <div class="row"><span class="hora">24h</span><span class="prog">Louvores nos demais horários</span></div>
+        <div class="row" data-days="0" data-start="19" data-end="21"><span class="hora">Nos cultos</span><span class="prog">Culto ao vivo com o locutor<span class="tag tag-now">Agora</span></span></div>
+        <div class="row" data-fallback="1"><span class="hora">24h</span><span class="prog">Louvores nos demais horários<span class="tag tag-now">Agora</span></span></div>
         <div class="row"><span class="hora">Em breve</span><span class="prog">&mdash; Programa Vida em Cristo, todo dia</span></div>
       </div>
       <div class="grade-title">Semana da Igreja</div>
-      <div class="grade">
-        <div class="row"><span class="hora">Segunda</span><span class="prog">Curso de Teologia</span></div>
-        <div class="row"><span class="hora">Terça</span><span class="prog">Ensaio do Ministério de Dança</span></div>
-        <div class="row"><span class="hora">Quarta</span><span class="prog">Culto de Ensino e Oração · Jejum durante o dia</span></div>
-        <div class="row"><span class="hora">Domingo</span><span class="prog">EBD às 9h · Culto de Celebração às 19h</span></div>
+      <div class="grade" id="gradeSemana">
+        <div class="row" data-day="1"><span class="hora">Segunda</span><span class="prog">Curso de Teologia<span class="tag tag-today">Hoje</span></span></div>
+        <div class="row" data-day="2"><span class="hora">Terça</span><span class="prog">Ensaio do Ministério de Dança<span class="tag tag-today">Hoje</span></span></div>
+        <div class="row" data-day="3"><span class="hora">Quarta</span><span class="prog">Culto de Ensino e Oração · Jejum durante o dia<span class="tag tag-today">Hoje</span></span></div>
+        <div class="row" data-day="0"><span class="hora">Domingo</span><span class="prog">EBD às 9h · Culto de Celebração às 19h<span class="tag tag-today">Hoje</span></span></div>
       </div>
       <p class="minist"><b>Ministérios:</b> Dança · Casais · Jovens Conectados · Alvo Kids (com célula no bairro Alvorada) · Homens Forjados · Adolescentes Energize · Alvorada Music</p>
     </section>
 
-    <a class="sec sec-link" id="podcasts" href="https://radio.ministerioalvorada.com.br/public/radio_ad_alvorada/podcasts" target="_blank" rel="noopener">
+    <a class="sec sec-link reveal" id="podcasts" href="https://radio.ministerioalvorada.com.br/public/radio_ad_alvorada/podcasts" target="_blank" rel="noopener">
       <div class="sec-head">
         <div>
           <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22H8v2h8v-2h-3v-2.06A9 9 0 0 0 21 11z"/></svg></span>Podcasts</h2>
@@ -382,7 +538,35 @@
       </div>
     </a>
 
-    <section class="sec" id="oracao">
+    <section class="sec reveal" id="apoiadores">
+      <div class="sec-head">
+        <div>
+          <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>Quem apoia essa obra</h2>
+          <p class="desc">Empresas e parceiros que acreditam na Rádio AD Alvorada e ajudam a manter a Palavra de Deus no ar, 24 horas por dia.</p>
+        </div>
+        <span class="chip">Apoiadores</span>
+      </div>
+      <div class="sponsor-grid" id="sponsorGrid">
+        <div class="sponsor-card sponsor-cta">
+          <span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11v2h4v-2h-4zm-2 6.61V6.39C15.07 6.83 8.5 9.5 3 11.05V12.95c5.5 1.55 12.07 4.22 16 4.66zM3 10V6c0-.55.45-1 1-1h1v8H4c-.55 0-1-.45-1-1v-2zm2 8c0 1.66 1.34 3 3 3s3-1.34 3-3v-1.07c-.66-.13-1.33-.29-2-.47V18H7v-2.24c-.67-.21-1.34-.44-2-.71V18z"/></svg></span>
+          <span class="sname">Sua empresa aqui</span>
+          <span class="stext">Anuncie para Mantena e toda a região e faça parte dessa obra.</span>
+          <a class="sponsor-btn" href="https://wa.me/5533998594014?text=Paz!%20Quero%20saber%20como%20anunciar%20minha%20empresa%20na%20R%C3%A1dio%20AD%20Alvorada." target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+            Quero ser patrocinador
+          </a>
+        </div>
+      </div>
+      <div class="fmt">
+        <b>Como funciona o patrocínio:</b>
+        <ul>
+          <li><b>Logo e link da sua empresa</b> aqui nesta página, vistos por todos os ouvintes da rádio.</li>
+          <li><b>Menção de apoio na programação</b> — vinheta de apoio cultural citando a sua empresa ao longo do dia.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec reveal" id="oracao">
       <div class="sec-head">
         <div>
           <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></span>Pedidos de Oração</h2>
@@ -407,7 +591,7 @@
       <p class="wa-line">WhatsApp do Pastor Anderson: <a href="https://wa.me/5533998594014" target="_blank" rel="noopener">(33) 99859-4014</a></p>
     </section>
 
-    <section class="sec" id="pedidos">
+    <section class="sec reveal" id="pedidos">
       <div class="sec-head">
         <div>
           <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span>Pedidos de louvor</h2>
@@ -424,7 +608,62 @@
     <a href="https://ministerioalvorada.com.br/">ministerioalvorada.com.br</a>
   </footer>
 
+  <div class="miniplayer" id="miniPlayer" aria-hidden="true">
+    <img id="mpArt" alt="" src="https://radio.ministerioalvorada.com.br/static/uploads/radio-app/logo-alvorada.png">
+    <div class="mp-meta">
+      <span class="mp-title" id="mpTitle">Rádio AD Alvorada</span>
+      <span class="mp-sub" id="mpSub">Ao vivo 24h</span>
+    </div>
+    <button id="mpBtn" aria-label="Tocar ou pausar">
+      <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+      <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+  </div>
+
 <script>
+  document.documentElement.classList.add('js');
+
+  /* ================= Patrocinadores / Apoiadores =================
+     Para adicionar um patrocinador, acrescente uma linha neste formato:
+       { nome: "Nome da Empresa", logo: "https://.../logo.png", link: "https://..." },
+     A logo e o link são opcionais: sem logo, aparece a inicial do nome;
+     sem link, o cartão aparece sem o botão "Visitar".                    */
+  var PATROCINADORES = [
+    /* { nome: "Empresa Exemplo", logo: "https://exemplo.com/logo.png", link: "https://exemplo.com" }, */
+  ];
+
+  (function renderSponsors(){
+    var grid = document.getElementById('sponsorGrid');
+    if (!grid) return;
+    var cta = grid.querySelector('.sponsor-cta');
+    PATROCINADORES.forEach(function(p){
+      if (!p || !p.nome) return;
+      var card = document.createElement(p.link ? 'a' : 'div');
+      card.className = 'sponsor-card';
+      if (p.link) { card.href = p.link; card.target = '_blank'; card.rel = 'noopener'; }
+      if (p.logo) {
+        var img = document.createElement('img');
+        img.src = p.logo; img.alt = 'Logo de ' + p.nome; img.loading = 'lazy';
+        card.appendChild(img);
+      } else {
+        var ini = document.createElement('span');
+        ini.className = 'sponsor-initial';
+        ini.textContent = p.nome.trim().charAt(0).toUpperCase();
+        card.appendChild(ini);
+      }
+      var nm = document.createElement('span');
+      nm.className = 'sname'; nm.textContent = p.nome;
+      card.appendChild(nm);
+      if (p.link) {
+        var vs = document.createElement('span');
+        vs.className = 'svisit'; vs.textContent = 'Visitar';
+        card.appendChild(vs);
+      }
+      grid.insertBefore(card, cta);
+    });
+  })();
+
+  /* ================= Player ================= */
   var STREAM = "https://radio.ministerioalvorada.com.br/listen/radio_ad_alvorada/radio.mp3";
   var API = "https://radio.ministerioalvorada.com.br/api/nowplaying/radio_ad_alvorada";
   var WA_NUMBER = "5533998594014";
@@ -436,6 +675,11 @@
   var titleEl = document.getElementById('npTitle');
   var artistEl = document.getElementById('npArtist');
   var artEl = document.getElementById('npArt');
+  var mini = document.getElementById('miniPlayer');
+  var mpBtn = document.getElementById('mpBtn');
+  var mpTitle = document.getElementById('mpTitle');
+  var mpSub = document.getElementById('mpSub');
+  var mpArt = document.getElementById('mpArt');
   var playing = false, elapsed = 0, duration = 0;
   var lastSongKey = null, lastArt = null;
 
@@ -446,6 +690,7 @@
     playing = on;
     playBtn.classList.toggle('playing', on);
     playerCard.classList.toggle('playing', on);
+    if (mpBtn) mpBtn.classList.toggle('playing', on);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; } catch(e) {}
     }
@@ -466,7 +711,21 @@
   playBtn.addEventListener('click', function(){
     if (playing) { stopPlayback(); } else { startPlayback(); }
   });
+  if (mpBtn) {
+    mpBtn.addEventListener('click', function(){
+      if (playing) { stopPlayback(); } else { startPlayback(); }
+    });
+  }
   audio.addEventListener('pause', function(){ if (playing){ setPlayingUI(false); } });
+
+  /* ---------- Mini player: aparece quando o player principal sai da tela ---------- */
+  if (mini && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function(entries){
+      var visible = entries[0].isIntersecting;
+      mini.classList.toggle('show', !visible);
+      mini.setAttribute('aria-hidden', visible ? 'true' : 'false');
+    }, {threshold: .2}).observe(playerCard);
+  }
 
   /* ---------- Media Session (tela de bloqueio / segundo plano) ---------- */
   function updateMediaSession(title, artist, art){
@@ -527,6 +786,7 @@
         lastSongKey = songKey;
         titleEl.textContent = title;
         artistEl.textContent = artistTxt;
+        if (mpTitle) mpTitle.textContent = title;
         swapIn(titleEl); swapIn(artistEl); swapIn(artEl);
         requestAnimationFrame(fitTitle);
         setTimeout(fitTitle, 350);
@@ -534,13 +794,18 @@
       } else if (artistEl.textContent !== artistTxt) {
         artistEl.textContent = artistTxt;
       }
+      if (mpSub) mpSub.textContent = isLive ? 'AO VIVO agora' : 'Programação musical 24h';
 
       var badge = document.getElementById('liveBadge');
       var badgeTxt = document.getElementById('liveBadgeTxt');
       if (isLive) { badge.classList.add('on-air'); badgeTxt.textContent = 'AO VIVO'; }
       else { badge.classList.remove('on-air'); badgeTxt.textContent = 'No ar agora'; }
 
-      if (song.art && song.art !== lastArt) { lastArt = song.art; artEl.src = song.art; }
+      if (song.art && song.art !== lastArt) {
+        lastArt = song.art;
+        artEl.src = song.art;
+        if (mpArt) mpArt.src = song.art;
+      }
       var lv = d.listeners && d.listeners.current;
       var lvBox = document.getElementById('npListeners');
       if (typeof lv === 'number') {
@@ -567,6 +832,52 @@
 
   refresh();
   setInterval(refresh, 15000);
+
+  /* ---------- Grade: destaque automático do programa atual ---------- */
+  function highlightSchedule(){
+    var now = new Date();
+    var day = now.getDay(), hour = now.getHours();
+    var radio = document.getElementById('gradeRadio');
+    if (radio) {
+      var anyNow = false;
+      var rows = radio.querySelectorAll('.row[data-start]');
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var days = (r.getAttribute('data-days') || '').split(',');
+        var on = days.indexOf(String(day)) !== -1 &&
+                 hour >= parseInt(r.getAttribute('data-start'), 10) &&
+                 hour < parseInt(r.getAttribute('data-end'), 10);
+        r.classList.toggle('now', on);
+        if (on) anyNow = true;
+      }
+      var fb = radio.querySelector('.row[data-fallback]');
+      if (fb) fb.classList.toggle('now', !anyNow);
+    }
+    var sem = document.getElementById('gradeSemana');
+    if (sem) {
+      var srows = sem.querySelectorAll('.row[data-day]');
+      for (var j = 0; j < srows.length; j++) {
+        srows[j].classList.toggle('today', parseInt(srows[j].getAttribute('data-day'), 10) === day);
+      }
+    }
+  }
+  highlightSchedule();
+  setInterval(highlightSchedule, 60000);
+
+  /* ---------- Entrada suave das seções ao rolar ---------- */
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      for (var i = 0; i < els.length; i++) els[i].classList.add('in');
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold: .1});
+    for (var k = 0; k < els.length; k++) io.observe(els[k]);
+  })();
 
   /* ---------- Pedido de oração -> WhatsApp ---------- */
   document.getElementById('prayForm').addEventListener('submit', function(ev){
