@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Contagem para a Virada — AD Alvorada</title>
+<style>
+  html, body { margin:0; padding:0; background:transparent; overflow:hidden; height:100%;
+    font-family:"Segoe UI", Arial, sans-serif; }
+  #wrap { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; }
+  #label { color:#C9A227; font-size:3.2vw; font-weight:600; letter-spacing:.45em;
+    text-transform:uppercase; text-shadow:0 2px 14px rgba(0,0,0,.85); margin-bottom:1vw; }
+  #clock { color:#FFFFFF; font-size:11vw; font-weight:800; line-height:1;
+    font-variant-numeric:tabular-nums; letter-spacing:.02em;
+    text-shadow:0 4px 30px rgba(0,0,0,.9), 0 0 60px rgba(201,162,39,.35); }
+  #igreja { color:#E8E2D2; font-size:1.6vw; letter-spacing:.3em; margin-top:1.4vw;
+    text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,.85); }
+  #feliz { display:none; }
+  #feliz .grande { color:#C9A227; font-size:8.5vw; font-weight:800; line-height:1.05;
+    text-shadow:0 4px 30px rgba(0,0,0,.9), 0 0 70px rgba(201,162,39,.5); }
+  #feliz .ano { color:#FFFFFF; font-size:6vw; font-weight:700; letter-spacing:.25em;
+    text-shadow:0 4px 24px rgba(0,0,0,.9); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="contagem">
+    <div id="label">Para a Virada do Ano</div>
+    <div id="clock">00:00:00</div>
+    <div id="igreja">AD Alvorada · Mantena</div>
+  </div>
+  <div id="feliz">
+    <div class="grande">FELIZ ANO NOVO!</div>
+    <div class="ano">2027</div>
+    <div id="igreja">AD Alvorada · Mantena</div>
+  </div>
+</div>
+<script>
+  function alvo() {
+    var agora = new Date();
+    var meia = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1, 0, 0, 0);
+    return meia;
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tick() {
+    var agora = new Date();
+    var fim = alvo();
+    var diff = fim - agora;
+    var cont = document.getElementById("contagem");
+    var feliz = document.getElementById("feliz");
+    // janela da comemoração: da meia-noite até 00:15
+    var desdeMeiaNoite = agora - new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), 0, 0, 0);
+    if (diff <= 0 || (agora.getHours() === 0 && desdeMeiaNoite < 15 * 60 * 1000)) {
+      cont.style.display = "none";
+      feliz.style.display = "block";
+      return;
+    }
+    var s = Math.floor(diff / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    document.getElementById("clock").textContent = pad(h) + ":" + pad(m) + ":" + pad(ss);
+  }
+  tick();
+  setInterval(tick, 250);
+</script>
+</body>
+</html>
